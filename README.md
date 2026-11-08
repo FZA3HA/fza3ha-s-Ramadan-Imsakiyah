@@ -1,2 +1,2 @@
-# fza3ha-s-Ramadan-Imsakiyah
-Ramadan Imsakiyah for 1448 AH by fza3ha
+# fza3ha's Ramadan Imsakiyah
+fza3ha-s-Ramadan-Imsakiyah
