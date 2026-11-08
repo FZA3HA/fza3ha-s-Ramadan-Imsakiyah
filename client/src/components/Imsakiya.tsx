@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRamadan, to12, todayIndex, countdown } from "@/lib/ramadanData";
 import { config, contactHref } from "@/config";
 import { ChevronRight, ChevronLeft, Crown } from "lucide-react";
-import logoBg from "@/assets/logo.png";
+import bannerBg from "@/assets/fza3ha-bg.jpg";
 import { motion, AnimatePresence } from "framer-motion";
 import customRamadanBg from "@/assets/custom-ramadan-bg.jpg";
 
@@ -64,7 +64,10 @@ export default function Imsakiya() {
 
   return (
     <div className="min-h-screen flex flex-col items-center pt-8 p-4 font-sans text-white bg-black relative overflow-hidden">
-      <div aria-hidden className="fixed inset-0 bg-contain bg-center bg-no-repeat opacity-25 pointer-events-none" style={{ backgroundImage: `url(${logoBg})` }} />
+      <div aria-hidden className="fixed inset-0 pointer-events-none">
+        <div className="absolute inset-0 bg-cover bg-center opacity-30" style={{ backgroundImage: `url(${bannerBg})` }} />
+        <div className="absolute inset-0 bg-center bg-no-repeat" style={{ backgroundImage: `url(${bannerBg})`, backgroundSize: "min(185vw, 1400px) auto" }} />
+      </div>
       <div className="w-full max-w-[400px] mb-4 relative z-10 rounded-2xl border border-white/30 bg-black/50 backdrop-blur px-4 py-3 flex items-center justify-center gap-3">
         <Crown className="w-8 h-8 text-slate-300" />
         <div className="text-center leading-tight">
@@ -109,7 +112,7 @@ export default function Imsakiya() {
         </div>
 
         {/* Main Content Area with Page Flip */}
-        <div className="relative overflow-hidden bg-black/60 rounded-2xl shadow-2xl h-[520px] ring-1 ring-white/30">
+        <div className="relative overflow-hidden bg-transparent rounded-2xl h-[520px] ring-1 ring-white/30">
           <AnimatePresence initial={false} custom={direction} mode="wait">
             <motion.div
               key={currentIndex}
@@ -129,7 +132,7 @@ export default function Imsakiya() {
                ) : (
                  <>
                    {/* Background Image Layer */}
-                   <div className="absolute inset-0 bg-gradient-to-b from-zinc-900/80 to-black/90" />
+                   <div className="absolute inset-0" />
                    
                    {/* Light Overlay for text readability if needed */}
                    <div className="absolute inset-0 bg-white/10" />
@@ -187,7 +190,7 @@ export default function Imsakiya() {
 function PrayerRow({ label, time: t24, highlight = false }: { label: string, time: string, highlight?: boolean }) {
   const [time, period] = to12(t24);
   return (
-    <div className={`flex justify-between items-center py-3.5 px-4 rounded-xl transition-all duration-300 group
+    <div className={`flex justify-between items-center py-3.5 px-4 rounded-xl transition-all duration-300 group drop-shadow-[0_1px_5px_rgba(0,0,0,0.95)]
       ${highlight 
         ? 'bg-white/10 border border-white/30' 
         : 'border border-transparent'
@@ -196,7 +199,7 @@ function PrayerRow({ label, time: t24, highlight = false }: { label: string, tim
       {/* Time Side (LTR forced) */}
       <div className="flex items-baseline space-x-1.5 space-x-reverse font-mono text-lg font-medium tracking-wider text-white" dir="ltr">
          <span className="text-xs opacity-60 mr-1 font-sans font-bold text-slate-300">{period}</span>
-         <span className="drop-shadow-none font-bold">{time}</span>
+         <span className="font-bold">{time}</span>
       </div>
 
       {/* Label Side */}
