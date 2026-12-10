@@ -20,7 +20,7 @@ export default function EidCard({ sunrise }: { sunrise: string }) {
       </div>
       <div className="text-center leading-tight">
         <div className="text-2xl font-black italic tracking-wider bg-gradient-to-b from-white to-slate-400 bg-clip-text text-transparent" dir="ltr">{config.brandName}</div>
-        <a href={contactHref} target="_blank" rel="noopener noreferrer" className="text-xs text-sky-200" dir="ltr">{config.email}</a>
+        <a href={contactHref} target="_blank" rel="noopener noreferrer" className="text-xs text-sky-200" >تواصل مع المطور</a>
       </div>
     </div>
   );

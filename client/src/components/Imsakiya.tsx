@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRamadan, to12, todayIndex, countdown } from "@/lib/ramadanData";
 import { config, contactHref } from "@/config";
 import { ChevronRight, ChevronLeft, Crown } from "lucide-react";
@@ -14,6 +14,26 @@ export default function Imsakiya() {
   const { days, city, error } = useRamadan();
   const [picked, setPicked] = useState<number | null>(null);
   const [direction, setDirection] = useState(0);
+  const [installEvt, setInstallEvt] = useState<any>(null);
+  const [installed, setInstalled] = useState<boolean>(() => window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true);
+
+  useEffect(() => {
+    const onBefore = (e: any) => { e.preventDefault(); setInstallEvt(e); };
+    const onInstalled = () => { setInstalled(true); setInstallEvt(null); };
+    window.addEventListener("beforeinstallprompt", onBefore);
+    window.addEventListener("appinstalled", onInstalled);
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
+    }
+    return () => { window.removeEventListener("beforeinstallprompt", onBefore); window.removeEventListener("appinstalled", onInstalled); };
+  }, []);
+
+  const doInstall = async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch {}
+    setInstallEvt(null);
+  };
 
   if (!days) {
     return (
@@ -67,15 +87,20 @@ export default function Imsakiya() {
       <div aria-hidden className="fixed inset-0 bg-contain bg-center bg-no-repeat opacity-25 pointer-events-none" style={{ backgroundImage: `url(${logoBg})` }} />
       <div className="w-full max-w-[400px] mb-4 relative z-10 rounded-2xl border border-white/30 bg-black/50 backdrop-blur px-4 py-3 flex items-center justify-center gap-3">
         <Crown className="w-8 h-8 text-slate-300" />
-        <div className="text-center leading-tight">
+        <div className="text-center leading-tight flex-1">
           <div className="text-3xl font-black italic tracking-wider bg-gradient-to-b from-white to-slate-400 bg-clip-text text-transparent" dir="ltr">{config.brandName}</div>
-          <a href={contactHref} target="_blank" rel="noopener noreferrer" className="text-xs text-sky-200" dir="ltr">{config.email}</a>
+          <a href={contactHref} target="_blank" rel="noopener noreferrer" className="text-xs text-sky-200" >تواصل مع المطور</a>
         </div>
+        {!installed && installEvt && (
+          <button onClick={doInstall} className="shrink-0 text-[11px] font-bold px-3 py-2 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 transition-colors" aria-label="ثبّت التطبيق">
+            ثبّت التطبيق
+          </button>
+        )}
       </div>
       <div className="w-full max-w-[400px] relative">
         {cd && (
           <div className="mb-4 rounded-2xl bg-black/50 border border-white/25 backdrop-blur p-3 text-center">
-            <motion.div className="font-serif font-bold text-sky-200 text-lg" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}><motion.span className="inline-block mx-1" animate={{ rotate: [0, -12, 12, 0] }} transition={{ repeat: Infinity, duration: 3.5 }}>🌙</motion.span>{cd.text}</motion.div>
+            <motion.div className="font-serif font-bold text-sky-200 text-lg" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>{cd.text}</motion.div>
             {cd.estimate && <div className="text-[11px] text-slate-300 mt-0.5">الموعد بالحساب الفلكي ويتأكد بإعلان دار الإفتاء</div>}
           </div>
         )}
@@ -174,7 +199,7 @@ export default function Imsakiya() {
           <div className="bg-black/70 backdrop-blur border border-white/30 rounded-md px-2 py-1 shadow-sm">
             <div className="text-[11px] leading-tight text-white">
               <div className="font-semibold" data-testid="text-name">{config.brandName}</div>
-              <a href={contactHref} target="_blank" rel="noopener noreferrer" className="font-medium text-sky-200 underline" data-testid="link-contact" dir="ltr">{config.email}</a>
+              <a href={contactHref} target="_blank" rel="noopener noreferrer" className="font-medium text-sky-200 underline" data-testid="link-contact" >تواصل مع المطور</a>
             </div>
           </div>
         </div>

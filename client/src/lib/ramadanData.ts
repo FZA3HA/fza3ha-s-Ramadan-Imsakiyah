@@ -25,20 +25,20 @@ function firstOf(month: number, from: Date, span: number): Date | null {
   return null;
 }
 
-// أقرب رمضان قادم: بدايته وعدد أيامه (29 أو 30) بالحساب الفلكي، مع إمكانية التعديل من config
-function upcoming(cc: "EG" | "SA"): { start: Date; length: number } {
-  const k = config.countries[cc];
+// نافذة رمضان: يحدد البداية تلقائياً (أم القرى) ويدعم التصحيح اليدوي (بداية/عدد أيام/تاريخ العيد)
+function upcoming(cc: "EG" | "SA"): { start: Date; manualDays: number | null; eidDate: string | null } {
+  const k = config.countries[cc] as any;
   const now = new Date(), y = now.getFullYear();
   const pick = (yr: number) => {
     const s = firstOf(9, new Date(yr, 0, 1, 12), 366)!;
-    const e = firstOf(10, addDays(s, 28), 4);
     return {
       start: k.ramadanStart ? new Date(k.ramadanStart + "T12:00:00") : s,
-      length: k.ramadanDays ?? (e ? differenceInCalendarDays(e, s) : 30),
+      manualDays: (k.ramadanDays === 29 || k.ramadanDays === 30) ? k.ramadanDays : null,
+      eidDate: typeof k.eidDate === "string" && k.eidDate ? k.eidDate : null,
     };
   };
   const a = pick(y);
-  return now <= addDays(a.start, a.length + 1) ? a : pick(y + 1);
+  return (a.start && now <= addDays(a.start, 31)) ? a : pick(y + 1);
 }
 
 const parse = (s: string) => { const [d, m, y] = s.split("-").map(Number); return new Date(y, m - 1, d, 12); };
@@ -72,11 +72,25 @@ export function todayIndex(days: DayTimes[]): number {
 }
 
 async function loadRamadan(c: Coords): Promise<DayTimes[]> {
-  const { start, length } = upcoming(c.cc);
-  const key = `imsakiya:${format(start, "yyyy-MM-dd")}:${c.cc}:${length}:${c.lat.toFixed(2)},${c.lon.toFixed(2)}`;
+  const u = upcoming(c.cc);
+
+  // تحديد عدد أيام رمضان: يدوي (29/30) > تاريخ عيد محدد > حساب فلكي (أم القرى = 29 أو 30) > افتراضي 30
+  let length = 30;
+  if (u.manualDays) {
+    length = u.manualDays;
+  } else if (u.eidDate) {
+    const eid = new Date(u.eidDate + "T12:00:00");
+    const d = differenceInCalendarDays(eid, u.start);
+    length = (d === 29 || d === 30) ? d : 30;
+  } else {
+    const e = firstOf(10, addDays(u.start, 28), 4);
+    length = e ? differenceInCalendarDays(e, u.start) : 30;
+  }
+
+  const key = `imsakiya:v2:${format(u.start, "yyyy-MM-dd")}:${c.cc}:${length}:${u.eidDate || ""}:${c.lat.toFixed(2)},${c.lon.toFixed(2)}`;
   try { const hit = localStorage.getItem(key); if (hit) return JSON.parse(hit); } catch {}
 
-  const months = new Set([0, length].map((n) => { const d = addDays(start, n); return `${d.getFullYear()}/${d.getMonth() + 1}`; }));
+  const months = new Set([0, length].map((n) => { const d = addDays(u.start, n); return `${d.getFullYear()}/${d.getMonth() + 1}`; }));
   const byDate: Record<string, any> = {};
   await Promise.all([...months].map(async (m) => {
     const r = await fetch(`https://api.aladhan.com/v1/calendar/${m}?latitude=${c.lat}&longitude=${c.lon}&method=${config.countries[c.cc].method}`);
@@ -86,7 +100,7 @@ async function loadRamadan(c: Coords): Promise<DayTimes[]> {
 
   const days: DayTimes[] = [];
   for (let i = 0; i <= length; i++) {
-    const d = addDays(start, i);
+    const d = addDays(u.start, i);
     const t = byDate[fmt(d)];
     if (!t) throw new Error("missing");
     const c5 = (k: string) => (i === length && k !== "Sunrise" ? "-" : String(t[k]).slice(0, 5));

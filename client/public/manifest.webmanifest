@@ -1,0 +1,27 @@
+{
+  "name": "إمساكية رمضان ١٤٤٨ - FZA3HA",
+  "short_name": "إمساكية رمضان",
+  "description": "إمساكية رمضان المبارك - نسخة مصغرة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "640x640",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "640x640",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
